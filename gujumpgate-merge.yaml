@@ -1,0 +1,132 @@
+# ============================================================
+# GuJumpgate (Ultra1/FlowPilot) 分流 Merge 配置
+# 用法: Clash Verge -> 配置 -> 新建 Merge 配置 -> 粘贴本文 ->
+#       回到订阅, 右键你的订阅 -> 选择此 Merge 文件 -> 应用
+# 原则: 注册走 JP, 支付走 US, 本地 CPA 直连
+# ============================================================
+
+# ---------- 1. DNS: 避免 DNS 污染影响地区判定 ----------
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "localhost.ptlogin2.qq.com"
+    - "+.msftncsi.com"
+    - "+.msftconnecttest.com"
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  fallback:
+    - https://1.1.1.1/dns-query
+    - https://dns.google/dns-query
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+
+# ---------- 2. 新增代理组: JP / US 自动筛选 ----------
+# 用 filter 自动从订阅里挑出日本和美国节点
+# 如果你的节点命名不含"日本"/"美国"等关键词, 改 filter 里的正则
+prepend-proxy-groups:
+  - name: "🇯🇵 注册-JP"
+    type: select
+    proxies:
+      - "♻️ JP-自动"
+      - DIRECT
+    include-all: true
+    filter: "(?i)日本|jp|japan|东京|大阪|🇯🇵"
+  - name: "🇺🇸 支付-US"
+    type: select
+    proxies:
+      - "♻️ US-自动"
+      - DIRECT
+    include-all: true
+    filter: "(?i)美国|us|united.?states|洛杉矶|圣何塞|纽约|西雅图|🇺🇸"
+  - name: "♻️ JP-自动"
+    type: url-test
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+    filter: "(?i)日本|jp|japan|东京|大阪|🇯🇵"
+  - name: "♻️ US-自动"
+    type: url-test
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    include-all: true
+    filter: "(?i)美国|us|united.?states|洛杉矶|圣何塞|纽约|西雅图|🇺🇸"
+
+# ---------- 3. 分流规则 (prepend 保证优先级最高) ----------
+prepend-rules:
+  # ===== 3.1 本地 CPA / CLIProxyAPI 直连 =====
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR6,::1/128,DIRECT,no-resolve
+  - DOMAIN,localhost,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+
+  # ===== 3.2 注册流量 -> JP =====
+  # OpenAI / ChatGPT 主体
+  - DOMAIN-SUFFIX,openai.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,chatgpt.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,oaistatic.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,oaiusercontent.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,openaiapi-site.azureedge.net,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,openaicom.imgix.net,🇯🇵 注册-JP
+  - DOMAIN-KEYWORD,openai,🇯🇵 注册-JP
+
+  # OpenAI 用到的第三方 (Statsig / Auth0 / Sentry)
+  - DOMAIN-SUFFIX,featuregates.org,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,statsig.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,statsigapi.net,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,auth0.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,sentry.io,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,intercom.io,🇯🇵 注册-JP
+
+  # ===== 3.3 支付流量 -> US =====
+  # Stripe
+  - DOMAIN-SUFFIX,stripe.com,🇺🇸 支付-US
+  - DOMAIN-SUFFIX,stripe.network,🇺🇸 支付-US
+  - DOMAIN-KEYWORD,stripe,🇺🇸 支付-US
+  # PayPal
+  - DOMAIN-SUFFIX,paypal.com,🇺🇸 支付-US
+  - DOMAIN-SUFFIX,paypalobjects.com,🇺🇸 支付-US
+  - DOMAIN-SUFFIX,paypal-brandcentral.com,🇺🇸 支付-US
+  - DOMAIN-KEYWORD,paypal,🇺🇸 支付-US
+
+  # ===== 3.4 邮箱: Outlook/Hotmail 走 JP, iCloud 直连 =====
+  # Outlook / Microsoft 账号注册
+  - DOMAIN-SUFFIX,live.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,outlook.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,hotmail.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,login.live.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,login.microsoftonline.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,microsoftonline.com,🇯🇵 注册-JP
+
+  # iCloud 邮箱别名: 国际域走 JP, 中国域直连
+  - DOMAIN-SUFFIX,icloud.com.cn,DIRECT
+  - DOMAIN-SUFFIX,apple.com.cn,DIRECT
+  - DOMAIN-SUFFIX,icloud.com,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,apple.com,🇯🇵 注册-JP
+
+  # ===== 3.5 国内服务直连 =====
+  - DOMAIN-SUFFIX,meiguodizhi.com,DIRECT     # 美国虚拟地址生成
+  - DOMAIN-SUFFIX,herosms.io,🇯🇵 注册-JP     # HeroSMS 接码 (海外服务)
+  - DOMAIN-KEYWORD,herosms,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,qq.com,DIRECT
+  - DOMAIN-SUFFIX,163.com,DIRECT
+  - DOMAIN-SUFFIX,126.com,DIRECT
+  - DOMAIN-SUFFIX,foxmail.com,DIRECT
+
+  # ===== 3.6 IP 检测工具 (建议走对应代理验证) =====
+  - DOMAIN-SUFFIX,ip111.cn,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,ipdata.co,🇯🇵 注册-JP
+  - DOMAIN-SUFFIX,ipinfo.io,🇯🇵 注册-JP

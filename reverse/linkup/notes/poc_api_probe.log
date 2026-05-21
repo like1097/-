@@ -1,0 +1,80 @@
+BASE = https://dmp.51wnl-cq.com
+KEY  = b'be2524844ec4bb25'    IV = b'be2524844ec4bb25'
+PROBE PATHS = 18
+
+path                             mode       status len   body[:80]
+--------------------------------------------------------------------------------------------------------------
+/                                signed     404    18    b'404 page not found'
+/                                no-sign    404    18    b'404 page not found'
+/                                bad-sign   404    18    b'404 page not found'
+
+/api/v1/version                  signed     404    18    b'404 page not found'
+/api/v1/version                  no-sign    404    18    b'404 page not found'
+/api/v1/version                  bad-sign   404    18    b'404 page not found'
+
+/api/v1/version/check            signed     404    18    b'404 page not found'
+/api/v1/version/check            no-sign    404    18    b'404 page not found'
+/api/v1/version/check            bad-sign   404    18    b'404 page not found'
+
+/api/v1/sdk/init                 signed     404    18    b'404 page not found'
+/api/v1/sdk/init                 no-sign    404    18    b'404 page not found'
+/api/v1/sdk/init                 bad-sign   404    18    b'404 page not found'
+
+/api/v1/config/getconfigs        signed     404    18    b'404 page not found'
+/api/v1/config/getconfigs        no-sign    404    18    b'404 page not found'
+/api/v1/config/getconfigs        bad-sign   404    18    b'404 page not found'
+
+/api/config/getconfigs           signed     404    18    b'404 page not found'
+/api/config/getconfigs           no-sign    404    18    b'404 page not found'
+/api/config/getconfigs           bad-sign   404    18    b'404 page not found'
+
+/api/sdk/init                    signed     404    18    b'404 page not found'
+/api/sdk/init                    no-sign    404    18    b'404 page not found'
+/api/sdk/init                    bad-sign   404    18    b'404 page not found'
+
+/api/sdk/active                  signed     404    18    b'404 page not found'
+/api/sdk/active                  no-sign    404    18    b'404 page not found'
+/api/sdk/active                  bad-sign   404    18    b'404 page not found'
+
+/api/v1/sdk/active               signed     404    18    b'404 page not found'
+/api/v1/sdk/active               no-sign    404    18    b'404 page not found'
+/api/v1/sdk/active               bad-sign   404    18    b'404 page not found'
+
+/api/v1/heartbeat                signed     404    18    b'404 page not found'
+/api/v1/heartbeat                no-sign    404    18    b'404 page not found'
+/api/v1/heartbeat                bad-sign   404    18    b'404 page not found'
+
+/api/v1/auth/sts                 signed     404    18    b'404 page not found'
+/api/v1/auth/sts                 no-sign    404    18    b'404 page not found'
+/api/v1/auth/sts                 bad-sign   404    18    b'404 page not found'
+
+/api/v1/sts/auth                 signed     404    18    b'404 page not found'
+/api/v1/sts/auth                 no-sign    404    18    b'404 page not found'
+/api/v1/sts/auth                 bad-sign   404    18    b'404 page not found'
+
+/api/v1/track/init               signed     404    18    b'404 page not found'
+/api/v1/track/init               no-sign    404    18    b'404 page not found'
+/api/v1/track/init               bad-sign   404    18    b'404 page not found'
+
+/yftracker/v1/init               signed     404    18    b'404 page not found'
+/yftracker/v1/init               no-sign    404    18    b'404 page not found'
+/yftracker/v1/init               bad-sign   404    18    b'404 page not found'
+
+/yftracker/init                  signed     404    18    b'404 page not found'
+/yftracker/init                  no-sign    404    18    b'404 page not found'
+/yftracker/init                  bad-sign   404    18    b'404 page not found'
+
+/health                          signed     404    18    b'404 page not found'
+/health                          no-sign    404    18    b'404 page not found'
+/health                          bad-sign   404    18    b'404 page not found'
+
+/ping                            signed     404    18    b'404 page not found'
+/ping                            no-sign    404    18    b'404 page not found'
+/ping                            bad-sign   404    18    b'404 page not found'
+
+/status                          signed     404    18    b'404 page not found'
+/status                          no-sign    404    18    b'404 page not found'
+/status                          bad-sign   404    18    b'404 page not found'
+
+
+=== 有响应（非 4xx/5xx 通用错误）接口汇总 ===

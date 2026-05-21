@@ -1,0 +1,6 @@
+INFO  - Checking for updates...
+INFO  - Update channel: STABLE, current version: 1.5.5
+INFO  - loading ...
+INFO  - No updates found
+INFO  - Loaded classes: 54599, methods: 380448, instructions: 9679520
+INFO  - Resetting disk code cache, base dir: C:\Users\Elevoc\AppData\Local\skylot\jadx\cache\projects\linkup_1.5.5-123c65bc628c332db88f0a38b16615be\code
